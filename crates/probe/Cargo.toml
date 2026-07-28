@@ -1,0 +1,33 @@
+[package]
+name = "probe"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+common = { version = "0.1.0", path = "../common" }
+dns-lookup.workspace = true
+futures-util.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+stats = { version = "0.1.0", path = "../stats" }
+surge-ping.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-rustls.workspace = true
+tokio-tungstenite = { workspace = true, features = ["rustls-tls-webpki-roots"] }
+tracing.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+webpki-roots.workspace = true
+
+[dev-dependencies]
+cucumber.workspace = true
+mockex = { version = "0.1.0", path = "../mockex" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "bdd"
+harness = false
+test = false

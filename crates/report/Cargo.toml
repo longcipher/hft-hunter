@@ -1,0 +1,25 @@
+[package]
+name = "report"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+base64.workspace = true
+common = { version = "0.1.0", path = "../common" }
+hdrhistogram.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+cucumber.workspace = true
+stats = { version = "0.1.0", path = "../stats" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "bdd"
+harness = false
+test = false

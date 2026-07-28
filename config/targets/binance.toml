@@ -1,0 +1,26 @@
+# Binance endpoint target set (ipset-style target list).
+# Load with: hunter-agent --targets config/targets/binance.toml
+
+[[targets]]
+name = "binance-rest"
+host = "api.binance.com"
+port = 443
+tls = true
+http_path = "/api/v3/time"
+protocols = ["tcp_connect", "tls_handshake", "http"]
+
+[[targets]]
+name = "binance-ws"
+host = "stream.binance.com"
+port = 9443
+tls = true
+ws_path = "/ws"
+protocols = ["tcp_connect", "ws_ping"]
+
+[[targets]]
+name = "binance-ws-api"
+host = "ws-api.binance.com"
+port = 443
+tls = true
+ws_path = "/ws-api/v3"
+protocols = ["tcp_connect", "tls_handshake"]

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# EC2 UserData template for hft-hunter probe instances.
+# Placeholders substituted by crates/cloud before launch:
+#   __TUNE_OS__         - embedded copy of scripts/tune_os.sh
+#   __AGENT_URL__       - HTTPS/S3 URL of the hunter-agent binary
+#   __AGENT_SHA256__    - expected SHA-256 of the agent binary (empty skips verification)
+#   __TARGETS_TOML__    - TOML document with the [[targets]] array for hunter-agent
+#   __COLLECTOR_ADDR__  - host:port of the collector service
+#   __COLLECTOR_TOKEN__ - bearer token for collector uploads (empty disables auth)
+#   __WAVE__            - hunting wave label
+set -euo pipefail
+
+# 1. Kernel & NIC tuning (embedded copy of scripts/tune_os.sh).
+cat > /opt/tune_os.sh <<'TUNE_EOF'
+__TUNE_OS__
+TUNE_EOF
+chmod +x /opt/tune_os.sh
+/opt/tune_os.sh || echo "tune_os failed; continuing untuned"
+
+# 2. Fetch the probe agent.
+curl -fsSL "__AGENT_URL__" -o /opt/hunter-agent
+# Verify the agent binary when a checksum is configured.
+if [ -n "__AGENT_SHA256__" ]; then
+  echo "__AGENT_SHA256__  /opt/hunter-agent" | sha256sum -c -
+fi
+chmod +x /opt/hunter-agent
+
+# 3. Write the probe targets consumed by hunter-agent.
+mkdir -p /opt/hunter
+cat > /opt/hunter/targets.toml <<'TARGETS_EOF'
+__TARGETS_TOML__
+TARGETS_EOF
+
+# 4. Run the agent pinned to an isolated core with RT priority.
+cat > /etc/systemd/system/hunter-agent.service <<'UNIT_EOF'
+[Unit]
+Description=hft-hunter probe agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Environment=HUNTER_COLLECTOR_TOKEN=__COLLECTOR_TOKEN__
+ExecStart=/usr/bin/taskset -c 1 /usr/bin/chrt -f 80 /opt/hunter-agent --collector __COLLECTOR_ADDR__ --wave __WAVE__
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+
+systemctl daemon-reload
+systemctl enable --now hunter-agent.service

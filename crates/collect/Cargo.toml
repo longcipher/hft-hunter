@@ -1,0 +1,18 @@
+[package]
+name = "collect"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+axum.workspace = true
+common = { version = "0.1.0", path = "../common" }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt", "signal", "sync", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

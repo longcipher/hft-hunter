@@ -1,0 +1,26 @@
+# OKX endpoint target set (ipset-style target list).
+# Load with: hunter-agent --targets config/targets/okx.toml
+
+[[targets]]
+name = "okx-rest"
+host = "www.okx.com"
+port = 443
+tls = true
+http_path = "/api/v5/public/time"
+protocols = ["tcp_connect", "tls_handshake", "http"]
+
+[[targets]]
+name = "okx-ws-public"
+host = "ws.okx.com"
+port = 8443
+tls = true
+ws_path = "/ws/v5/public"
+protocols = ["tcp_connect", "ws_ping"]
+
+[[targets]]
+name = "okx-ws-private"
+host = "ws.okx.com"
+port = 8443
+tls = true
+ws_path = "/ws/v5/private"
+protocols = ["tcp_connect"]

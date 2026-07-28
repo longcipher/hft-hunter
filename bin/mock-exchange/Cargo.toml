@@ -1,0 +1,15 @@
+[package]
+name = "mock-exchange"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+clap = { workspace = true, features = ["derive"] }
+eyre.workspace = true
+mockex = { version = "0.1.0", path = "../../crates/mockex" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal"] }
+tracing.workspace = true
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+
+[lints]
+workspace = true

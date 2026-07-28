@@ -1,0 +1,77 @@
+# hft-hunter main configuration sample.
+#
+# Used by `hunter probe`, `hunter fleet ...` and `hunter hunt`.
+# Copy and adjust for your exchange / AWS account.
+
+# ---------------------------------------------------------------------------
+# Probe targets (same schema as config/targets/*.toml).
+# ---------------------------------------------------------------------------
+
+[[targets]]
+name = "binance-rest"
+host = "api.binance.com"
+port = 443
+tls = true
+http_path = "/api/v3/time"
+protocols = ["tcp_connect", "tls_handshake", "http"]
+samples = 100
+warmup = 5
+interval_ms = 50
+
+[[targets]]
+name = "binance-ws"
+host = "stream.binance.com"
+port = 9443
+tls = true
+ws_path = "/ws"
+protocols = ["tcp_connect", "ws_ping"]
+samples = 100
+warmup = 5
+interval_ms = 50
+
+# Local mock exchange target for end-to-end order RTT testing:
+# [[targets]]
+# name = "mockex"
+# host = "127.0.0.1"
+# port = 9001
+# ws_path = "/ws"
+# protocols = ["ws_ping", "ws_order_create", "ws_order_cancel"]
+
+# ---------------------------------------------------------------------------
+# AWS fleet settings for `hunter fleet` / `hunter hunt`.
+# ---------------------------------------------------------------------------
+
+[fleet]
+region = "ap-northeast-1"
+ami_id = "ami-xxxxxxxxxxxxxxxxx"           # AL2023 AMI in the target region
+subnet_id = "subnet-xxxxxxxxxxxxxxxxx"     # from deploy/terraform outputs
+security_group_id = "sg-xxxxxxxxxxxxxxxxx" # from deploy/terraform outputs
+key_name = "hft-hunter"
+instance_types = ["c7i.xlarge", "c6in.xlarge", "c7gn.xlarge"]
+count_per_type = 5
+max_instances = 50
+agent_url = "https://example.com/hunter-agent" # where probes download the agent
+agent_sha256 = ""                              # optional SHA-256 of the agent binary (empty = skip check)
+collector_addr = "10.0.0.10:9900"              # collector as reachable from EC2
+collector_token = ""                           # optional bearer token for uploads (empty = no auth)
+dry_run = false
+
+# ---------------------------------------------------------------------------
+# Embedded collector used by `hunter hunt` and `hunter serve-collector`.
+# ---------------------------------------------------------------------------
+
+[collector]
+listen = "0.0.0.0:9900"
+results_dir = "results"
+
+# ---------------------------------------------------------------------------
+# Hunt workflow: launch -> wait -> rank -> keep winners, kill losers, then
+# expand the winner placement groups and re-test (`rounds` iterations).
+# ---------------------------------------------------------------------------
+
+[hunt]
+wave = "w1"
+wait_secs = 300
+keep_top = 3
+rounds = 2           # 1 = single round (no refinement)
+expand_per_round = 4 # instances added per winner placement group each round
