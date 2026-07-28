@@ -24,7 +24,7 @@ jobs:
 
       - uses: taiki-e/install-action@v2
         with:
-          tool: just,cargo-machete,typos-cli,rumdl
+          tool: just,cargo-machete,typos-cli,rumdl,cargo-shear
 
       - name: Install cargo-sort
         run: cargo install cargo-sort
