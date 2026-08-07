@@ -20,14 +20,9 @@ uuid = { workspace = true, features = ["v4"] }
 webpki-roots.workspace = true
 
 [dev-dependencies]
-cucumber.workspace = true
 mockex = { version = "0.1.0", path = "../mockex" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
 
-[[test]]
-name = "bdd"
-harness = false
-test = false

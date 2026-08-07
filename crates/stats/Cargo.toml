@@ -9,14 +9,9 @@ hdrhistogram.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-cucumber.workspace = true
 proptest.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
 
-[[test]]
-name = "bdd"
-harness = false
-test = false

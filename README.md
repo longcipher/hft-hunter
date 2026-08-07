@@ -298,7 +298,6 @@ just setup       # install dev tools (cargo-shear, cargo-sort, typos-cli)
 just build       # cargo build --workspace
 just lint        # typos + markdown + sort check + fmt check + clippy + shear
 just test        # unit tests + proptest
-just bdd         # cucumber-rs BDD scenarios (stats, probe, report)
 just test-all    # test + bdd
 just docs        # cargo doc --no-deps --open
 ```
