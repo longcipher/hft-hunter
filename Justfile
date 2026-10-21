@@ -26,7 +26,7 @@ lint:
 test:
   cargo test --all-features
 
-
+# Run the full test suite
 test-all:
   cargo test --all-features
 
@@ -50,9 +50,14 @@ publish-check:
 publish:
   cargo publish --workspace
 
-# Check for Chinese characters
+# Check for Chinese characters in English-only sources and docs
 check-cn:
-  rg --line-number --column "\p{Han}"
+  #!/usr/bin/env bash
+  set -euo pipefail
+  if rg --line-number --column "\p{Han}" --glob '*.md' --glob '*.toml' --glob '!target/**' --glob '!specs/**'; then
+    echo "error: Chinese characters found in English-only files" >&2
+    exit 1
+  fi
 
 # Full CI check
 ci: lint test-all build
@@ -69,8 +74,44 @@ clean:
 setup:
   cargo install cargo-shear
   cargo install cargo-sort
+  cargo install cargo-tarpaulin
+  cargo install cargo-nextest
+  cargo install cargo-audit
+  cargo install cargo-outdated
   cargo install typos-cli
+  cargo install rumdl
 
 # Generate documentation for the workspace
 docs:
   cargo doc --no-deps --open
+
+# Run security audit
+audit:
+  cargo audit
+
+# Check for outdated dependencies
+outdated:
+  cargo outdated
+
+# Run clippy with all lints
+clippy-all:
+  RUSTC_WRAPPER= cargo +nightly clippy --all --all-targets --all-features -- -W clippy::pedantic -W clippy::nursery -W clippy::cargo
+
+# Run tests with nextest
+test-nextest:
+  cargo nextest run --all-features
+
+# Run miri on unsafe code
+miri:
+  cargo +nightly miri test --all-features
+
+# Check for unused dependencies
+unused-deps:
+  cargo shear
+
+# Update all dependencies
+update-deps:
+  cargo update
+
+# Full check (lint + test + build + audit)
+full-check: lint test build audit
